@@ -20,7 +20,7 @@ export async function GET(req:Request){try{
    if(!validStoreId(id))continue;
    const state=await readState(tx,id),employee=await employeeBinding(tx,user.uid,id,state);if(!employee)continue;
    let pay;try{pay=payroll({...state,employees:state.employees.filter(e=>e.id===employee),shifts:state.shifts.filter(s=>s.employee===employee),payRates:state.payRates.filter(r=>r.employee===employee)}, {period});}catch{fail('Choose a valid pay period.');}
-   stores.push({id,name:state.name,employee,nameEmployee:state.employees.find(e=>e.id===employee)!.name,location:state.location,geofenceEnabled:state.geofenceEnabled,start:state.shifts.find(s=>s.employee===employee&&s.end===null)?.start??null,pay:pay.rows[0],shifts:state.shifts.filter(s=>s.employee===employee).map(s=>({id:s.id,start:s.start,end:s.end})).sort((a,b)=>b.start-a.start)});
+   stores.push({id,name:state.name,employee,nameEmployee:state.employees.find(e=>e.id===employee)!.name,location:state.location,geofenceEnabled:state.geofenceEnabled,start:state.shifts.find(s=>s.employee===employee&&s.end===null)?.start??null,pay:pay.rows[0],shifts:state.shifts.filter(s=>s.employee===employee).map(s=>({id:s.id,start:s.start,end:s.end,review:s.review})).sort((a,b)=>b.start-a.start)});
   }
   return {stores};
  },{readOnly:true});return json(result);

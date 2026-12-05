@@ -10,7 +10,7 @@ function validEvent(e,storeId){return e?.version===1&&e.storeId===storeId&&['in'
 function message(e){
  const format=n=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(n));
  const action=e.action==='in'?'Clock-in':'Clock-out';
- return {subject:`${e.storeName} | ${e.employeeName} | ${action} confirmation`,text:`${e.employeeName} successfully clocked ${e.action==='in'?'in':'out'} at ${e.storeName}.\n\n${action}: ${format(e.at)}\n${e.action==='out'?`Clock-in: ${format(e.start)}\nCompleted shift: ${((e.end-e.start)/3600000).toFixed(2)} hours\n`:''}\nThis confirms the recorded punch. Later manager corrections are not included. If this looks incorrect, contact your store manager.`};
+ return {subject:`${e.storeName} | ${e.employeeName} | ${e.needsReview?"Shift approval required":action+" confirmation"}`,text:`${e.employeeName} successfully clocked ${e.action==='in'?'in':'out'} at ${e.storeName}.\n\n${action}: ${format(e.at)}\n${e.action==='out'?`Clock-in: ${format(e.start)}\nCompleted shift: ${((e.end-e.start)/3600000).toFixed(2)} hours\n`:''}\n${e.needsReview?"Over 16 hours. Excluded from hours and hourly pay until approved. Managers, open Store Time Clock to approve or deny this shift and correct any missed clock-out. ":""}This confirms the recorded punch. Later manager corrections are not included. If this looks incorrect, contact your store manager.`};
 }
 async function stillAssigned({db,event,storeId,uid,ownerUid}){
  const root=db.doc('stores/'+storeId),meta=(await root.get()).data();if(!meta)return false;

@@ -8,7 +8,7 @@ import {ClockError,applyAction,clockStatus,fail,verifyPin} from '../../../lib/fi
 import {validStoreId,storeMeta,storeRole,allowedAction,sameOrigin} from '../../../lib/store-policy';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-const known=new Set(['setup','report','payroll','get_kiosk','set_kiosk','get_store','set_store','add','set_pay','edit_employee','save_shift','delete_shift','in','out','backup_list','backup_delete','backup_create','backup_download','backup_restore','backup_import']);
+const known=new Set(['setup','report','payroll','get_kiosk','set_kiosk','get_store','set_store','add','set_pay','edit_employee','save_shift','review_shift','delete_shift','in','out','backup_list','backup_delete','backup_create','backup_download','backup_restore','backup_import']);
 const readOnly=new Set(['report','payroll','get_kiosk','get_store','backup_list','backup_delete','backup_create','backup_download','backup_restore','backup_import']);
 const json=(data:any,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 function role(user:{uid:string},state:State){return storeRole(user.uid,state,managerUid());}
@@ -73,6 +73,10 @@ export async function POST(req:Request){try{
   if(p.action==='in')await checkOtherStores(tx,before,p.employee,'in',now,null);
   if(p.action==='save_shift')await checkOtherStores(tx,before,p.employee,'save_shift',p.start,p.end);
   const punchLink=isPunch&&employee?await tx.get(root(storeId).collection('employeeAccess').doc(employee.id)):null;
+  if(p.action==='review_shift'){
+   if(access!=='manager')fail('Manager access required.',403);
+   p.reviewer=user.uid;
+  }
   const after=structuredClone(before);
   let data:any={ok:true};
   if(!p.action.startsWith('backup_'))try{data=applyAction(after,p,now);}catch(e){if(e instanceof ClockError)throw e;fail(e instanceof Error?e.message:'Invalid request.');}
@@ -88,7 +92,7 @@ export async function POST(req:Request){try{
    tx.set(root(storeId).collection('punchEmails').doc(eventId),{
     version:1,storeId,storeName:after.name,employeeId:employee.id,employeeName:employee.name,
     employeeUid:punchLink?.data()?.uid??null,managerUid:before.managerUid||(storeId==='main'?managerUid():null),
-    action:p.action,at:now,shiftId:shift.id,start:shift.start,end:shift.end,createdAt:now,processedAt:null,
+    needsReview:shift.review==="pending",action:p.action,at:now,shiftId:shift.id,start:shift.start,end:shift.end,createdAt:now,processedAt:null,
    });
   }
   return {data,state:changed?{...after,revision:before.revision+1}:before,changed};

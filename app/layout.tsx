@@ -1,3 +1,4 @@
+import Appearance from "./appearance";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import PwaRegister from "./pwa-register";
@@ -20,10 +21,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className="antialiased">
         <PwaRegister />
-        {children}
+        <Appearance>{children}</Appearance>
       </body>
     </html>
   );
