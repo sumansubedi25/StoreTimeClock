@@ -23,10 +23,10 @@ async function stillAssigned({db,event,storeId,uid,ownerUid}){
  }
  return false;
 }
-async function runPunchEmail({db,auth,ownerUid,transport,storeId,eventId}){
+async function runPunchEmail({db,auth,ownerUid,senderEmail,transport,storeId,eventId}){
  const ref=db.doc(`stores/${storeId}/punchEmails/${eventId}`),event=(await ref.get()).data();
  if(!validEvent(event,storeId))throw Error('Invalid punch email event.');
- const sender=await enabledAccount(auth,ownerUid);if(!sender)throw Error('Enabled verified sender email required.');
+ if(!validEmail(senderEmail))throw Error('Valid punch sender email required.');
  const failures=[],seen=new Set();let needsReview=false,sentOrHandled=0;
  for(const uid of [event.employeeUid,event.managerUid]){
   if(!uid||seen.has(uid))continue;seen.add(uid);
@@ -36,7 +36,7 @@ async function runPunchEmail({db,auth,ownerUid,transport,storeId,eventId}){
    await deliverOnce(db,ref,recipient,async()=>{
     const current=await enabledAccount(auth,uid);
     if(!current||current.email!==recipient.email||!await stillAssigned({db,event,storeId,uid,ownerUid}))return null;
-    return transport.sendMail({from:{name:'Store Time Clock',address:sender.email},to:recipient.email,...message(event),disableFileAccess:true,disableUrlAccess:true});
+    return transport.sendMail({from:{name:'Store Time Clock',address:senderEmail},to:recipient.email,...message(event),disableFileAccess:true,disableUrlAccess:true});
    });
    sentOrHandled++;
   }catch{

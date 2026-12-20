@@ -19,11 +19,11 @@ npm --prefix functions ci
 npx firebase-tools login
 ```
 
-4. In the Google account matching the owner's Firebase Authentication email, enable 2-Step Verification and create an App Password named Store Time Clock: https://myaccount.google.com/apppasswords . A separate App Password lets you revoke this app independently of the local payroll app. Do not use your normal Gmail password.
+4. Sign in to `storetimeclock26@gmail.com`, enable 2-Step Verification and create an App Password named Store Time Clock: https://myaccount.google.com/apppasswords . Do not use the normal Gmail password. This sender account is separate from the owner's Firebase login and report recipient.
 5. Run this command and paste the App Password only at its secure prompt. Never put it in chat, GitHub, or a source file:
 
 ```sh
-npx firebase-tools functions:secrets:set PAYROLL_GMAIL_APP_PASSWORD --project store-timeclock
+npx firebase-tools functions:secrets:set STORE_TIMECLOCK_GMAIL_APP_PASSWORD --project store-timeclock
 ```
 
 6. Deploy the functions codebase (preserves the existing daily backup function and adds payroll email):
@@ -32,7 +32,7 @@ npx firebase-tools functions:secrets:set PAYROLL_GMAIL_APP_PASSWORD --project st
 npx firebase-tools deploy --only functions:backups --project store-timeclock
 ```
 
-If asked about PAYROLL_OWNER_UID, keep the default `CRWIoygqx9fYs2RJlQsBhLiCUT12`. The Gmail sender must be that user's current Firebase Authentication email. Keep the existing seven-day container-image cleanup setting if prompted. The function runtime is Node 22.
+If asked about PAYROLL_OWNER_UID, keep the default `CRWIoygqx9fYs2RJlQsBhLiCUT12`. The Gmail SMTP account is `storetimeclock26@gmail.com`; the owner remains a separate report recipient and retains the existing Firebase login. Keep the existing seven-day container-image cleanup setting if prompted. The function runtime is Node 22. Set the new secret before deploying so existing mail delivery continues until the new functions are live. Do not delete the old `PAYROLL_GMAIL_APP_PASSWORD` secret until the new sender has been verified.
 
 ## Verify and monitor
 

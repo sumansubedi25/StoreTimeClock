@@ -17,7 +17,7 @@ npx firebase-tools login
 npx firebase-tools deploy --only functions:backups --project store-timeclock
 ```
 
-It reuses `PAYROLL_GMAIL_APP_PASSWORD` and `PAYROLL_OWNER_UID` from the existing payroll sender. The sender must be an enabled, email-verified Firebase account, and its Gmail app password must already be valid. Do not commit credentials. No Firestore rules change is required; direct browser writes remain denied.
+It uses `STORE_TIMECLOCK_GMAIL_APP_PASSWORD` for `storetimeclock26@gmail.com` and `PAYROLL_OWNER_UID` for the owner/recipient identity. The sender is a separate Gmail account and needs a valid app password. The owner keeps the same Firebase login. Set the new secret before deploying; do not commit credentials. No Firestore rules change is required; direct browser writes remain denied.
 
 ## Verification and recovery
 
