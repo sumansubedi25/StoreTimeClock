@@ -73,7 +73,7 @@ Backups are inside the same Firebase project. Download independent copies for re
 
 `payPeriodPayrollEmail` runs at **6 AM Central on the 1st and 16th**, reporting the period just ended. Each assigned manager receives their store report; the owner receives all store reports separately. PDFs include employee hours/rates/gross pay, store totals and detailed shifts. Open shifts and missing rates are flagged; salary calculations remain unchanged.
 
-Gmail credentials live in Firebase Secret Manager, never in GitHub. The sender is the owner Firebase Authentication email. Reports are frozen snapshots; later corrections do not automatically resend them. Sent deliveries are skipped on retries; uncertain delivery requires review.
+Gmail credentials live in Firebase Secret Manager, never in GitHub. Reports and punch confirmations send from `storetimeclock26@gmail.com` after the new sender secret and functions are deployed; the owner Firebase login remains a report recipient. Reports are frozen snapshots; later corrections do not automatically resend them. Sent deliveries are skipped on retries; uncertain delivery requires review.
 
 See [PAYROLL_EMAILS.md](PAYROLL_EMAILS.md) for configuration, logs and recovery. **Clock-in/out confirmation email code is implemented; the separate `punchConfirmationEmail` Cloud Function must be deployed to activate delivery.** See [PUNCH_EMAILS.md](PUNCH_EMAILS.md).
 
