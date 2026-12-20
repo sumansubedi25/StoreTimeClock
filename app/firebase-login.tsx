@@ -12,10 +12,10 @@ import {StoreProvider} from './store-context';
 import StoreAdmin,{type StoreChoice} from './store-admin';
 const IDLE_TIMEOUT_MS=2*60*1000;
 const activityKey=(uid:string)=>'timeclock:last-activity:'+uid;
-export default function FirebaseLogin({managerPage='overview',requestedStoreId=''}:{managerPage?:string;requestedStoreId?:string}){
+export default function FirebaseLogin({managerPage='overview',requestedStoreId='',initialRegister=false}:{managerPage?:string;requestedStoreId?:string;initialRegister?:boolean}){
  const [user,setUser]=useState<User|null>(null),[ready,setReady]=useState(false),[stores,setStores]=useState<StoreChoice[]>([]),[storeId,setStoreId]=useState(''),[owner,setOwner]=useState(false),[manage,setManage]=useState(false),[checked,setChecked]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [verificationMessage,setVerificationMessage]=useState('');
- const [idleMessage,setIdleMessage]=useState(''),[register,setRegister]=useState(false),[requestAccess,setRequestAccess]=useState(false);
+ const [idleMessage,setIdleMessage]=useState(''),[register,setRegister]=useState(initialRegister),[requestAccess,setRequestAccess]=useState(false);
  const refresh=useCallback(async()=>{
   const expected=firebaseAuth().currentUser?.uid;
   const r=await apiFetch('/api/stores'),d:any=await r.json();
