@@ -27,6 +27,12 @@ export function sameOrigin(request: Request) {
       return true;
     }
 
+    // Firebase App Hosting can pass its internal host to the application while
+    // the browser sends the public custom domain as the Origin.
+    if (origin.origin === 'https://storeclockin.com') {
+      return true;
+    }
+
     return ['http:', 'https:'].includes(origin.protocol)
       && origin.host === request.headers.get('host');
   } catch {

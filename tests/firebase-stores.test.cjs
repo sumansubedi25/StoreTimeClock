@@ -25,7 +25,7 @@ const clock=load('app/api/clock/route.ts');
 const stores=load('app/api/stores/route.ts');
 const {hashPin}=load('lib/firebase-clock.ts');
 const {STORE_LOCATION}=load('lib/geofence.ts');
-const {storeMeta,storeRole}=load('lib/store-policy.ts');
+const {storeMeta,storeRole,sameOrigin}=load('lib/store-policy.ts');
 const managerHash=hashPin('123456'),employeeHash=hashPin('654321');
 function fixture(){database=memory([
  ['storeAccessCodes/111111',{storeId:'a'}],['storeAccessCodes/222222',{storeId:'b'}],
@@ -37,6 +37,14 @@ function fixture(){database=memory([
  ['stores/b/backups/other-backup/chunks/00000000',{text:JSON.stringify({secret:'store-b-payroll'})}]
 ]);}
 function req(uid,storeId,body){const headers={Host:'localhost',Origin:'http://localhost','Content-Type':'application/json'};if(uid)headers.Authorization='Bearer '+uid;if(storeId)headers['X-Store-ID']=storeId;return new Request('http://localhost/api/clock',{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify(body)}:{})});}
+test('custom domain permits manager payroll behind App Hosting proxy and rejects other origins',async()=>{
+ fixture();
+ const request=new Request('https://internal-host.example/api/clock',{method:'POST',headers:{Host:'internal-host.example',Origin:'https://storeclockin.com',Authorization:'Bearer manager-a','X-Store-ID':'a','Content-Type':'application/json'},body:JSON.stringify({action:'payroll',period:'2026-10-01'})});
+ assert.equal(sameOrigin(request),true);
+ assert.equal((await clock.POST(request)).status,200);
+ assert.equal(sameOrigin(new Request(request.url,{headers:{Host:'internal-host.example',Origin:'https://untrusted.example'}})),false);
+ assert.equal(sameOrigin(new Request(request.url,{headers:{Host:'internal-host.example',Origin:'http://storeclockin.com'}})),false);
+});
 test('manager and kiosk store listings exclude other stores',async()=>{fixture();for(const uid of ['manager-a','tablet-a']){const r=await stores.GET(req(uid)),data=await r.json();assert.equal(r.status,200);assert.deepEqual(data.stores.map(s=>s.id),['a']);assert.equal(data.owner,false);}const owner=await (await stores.GET(req('owner'))).json();assert.deepEqual(new Set(owner.stores.map(s=>s.id)),new Set(['main','a','b']));});
 test('manager cannot read another store even when forging its ID',async()=>{fixture();assert.equal((await clock.GET(req('manager-a','b'))).status,403);const data=await (await clock.GET(req('manager-a','a'))).json();assert.equal(data.employees[0].name,'Alice A');assert.equal('hash' in data.employees[0],false);});
 test('tablet cannot read another store or run manager actions',async()=>{fixture();assert.equal((await clock.GET(req('tablet-a','b'))).status,403);for(const action of ['payroll','report','backup_download','set_store','set_kiosk','setup']){const response=await clock.POST(req('tablet-a','a',{action,pin:'123456',key:'other-backup',geofenceEnabled:false}));assert.equal(response.status,403,action);}});
